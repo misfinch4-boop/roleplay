@@ -65,6 +65,9 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+  /* Prevent iOS text size inflation */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .app {
@@ -143,9 +146,9 @@ html, body {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 8px 14px 4px;
   font-size: 12px;
   color: var(--text-muted);
+  flex-wrap: wrap;
 }
 .font-controls .label { margin-right: 6px; }
 .font-btn {
@@ -161,6 +164,7 @@ html, body {
   align-items: center;
   justify-content: center;
   transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
 }
 .font-btn:hover { border-color: var(--accent); color: var(--accent); }
 .font-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -508,15 +512,15 @@ html, body {
 
 .message-content {
   font-family: var(--font-body);
-  font-size: calc(17px * var(--font-scale));
-  line-height: 1.75;
+  font-size: calc(16px * var(--font-scale));
+  line-height: 1.7;
   color: var(--text);
   outline: none;
   min-height: 1em;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  word-wrap: normal;
+  overflow-wrap: normal;
 }
 .message-content:empty::before {
   content: attr(data-placeholder);
@@ -812,15 +816,16 @@ html, body {
 @media (max-width: 480px) {
   .detail-content { padding: 16px 12px 100px; }
   .sidebar-header { padding: 12px 10px 8px; }
-  .detail-header { padding: 10px 10px; }
+  .detail-header { padding: 8px 8px; gap: 6px; }
   .detail-footer { padding: 8px 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .tree { padding: 4px 6px 20px; }
   .new-folder-btn, .new-chat-btn { margin: 6px 10px 8px; }
   .search-wrap { padding: 8px 10px 4px; }
-  .font-controls { padding: 6px 10px 2px; }
   .message { padding: 12px 12px; }
   .role-badge { font-size: 11px; padding: 3px 8px; }
   .message-tools { opacity: 1; }
+  .font-btn { width: 30px; height: 30px; font-size: 12px; }
+  .detail-title { font-size: 17px; }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -846,13 +851,6 @@ html, body {
         <button class="icon-btn" id="export-btn" title="Бэкап всех данных">↧</button>
       </div>
     </div>
-    <div class="font-controls">
-      <span class="label">Шрифт:</span>
-      <button class="font-btn" data-scale="0.85" title="Мелкий">A−</button>
-      <button class="font-btn active" data-scale="1" title="Обычный">A</button>
-      <button class="font-btn" data-scale="1.15" title="Крупный">A+</button>
-      <button class="font-btn" data-scale="1.35" title="Большой">A++</button>
-    </div>
     <div class="search-wrap">
       <input type="text" class="search-input" id="search-input" placeholder="Поиск по чатам…">
     </div>
@@ -869,11 +867,11 @@ html, body {
       <p style="font-size: 13px; opacity: 0.85;">Все данные хранятся локально в браузере — никто, кроме вас, их не видит.</p>
       <div class="hint">
         <strong>Как пользоваться:</strong><br>
-        1. Слева нажмите «Новая папка» — дайте имя и эмодзи.<br>
+        1. Слева нажмите «Новая папка» — дайте имя и эмодзи (с клавиатуры).<br>
         2. Раскройте папку, нажмите «Чат в эту папку».<br>
         3. В чате жмите «＋ Ваше сообщение» или «＋ Ответ ИИ».<br>
         4. Вставляйте текст прямо — <strong>жирный</strong> и <em>курсив</em> сохранятся.<br>
-        5. Вставляйте картинки прямо в поле сообщения (Ctrl+V).<br>
+        5. Вставляйте картинки прямо в поле сообщения (Ctrl+V / долгий тап).<br>
         6. Жмите ↧ вверху, чтобы скачать полный бэкап.
       </div>
     </div>
@@ -884,7 +882,14 @@ html, body {
           <input type="text" class="detail-title" id="detail-title" placeholder="Без названия">
           <div class="detail-breadcrumb" id="detail-breadcrumb"></div>
         </div>
+        <div class="font-controls" style="padding:0 4px; border:0;">
+          <button class="font-btn" data-scale="0.85" title="Мелкий шрифт">A−</button>
+          <button class="font-btn active" data-scale="1" title="Обычный шрифт">A</button>
+          <button class="font-btn" data-scale="1.15" title="Крупный шрифт">A+</button>
+          <button class="font-btn" data-scale="1.35" title="Большой шрифт">A++</button>
+        </div>
         <div class="detail-toolbar">
+          <button class="icon-btn" id="scroll-bottom-btn" title="Прокрутить вниз">⤓</button>
           <button class="icon-btn" id="pin-btn" title="Закрепить">⭐</button>
           <button class="icon-btn" id="export-chat-btn" title="Скачать чат как .txt">⬇</button>
           <button class="icon-btn" id="print-btn" title="Печать / сохранить в PDF">🖨</button>
@@ -1170,21 +1175,20 @@ function chatMessages(chatId) {
 }
 
 /* ========== Folders ========== */
-const FOLDER_EMOJIS = ['📁','📖','📜','🗂️','📚','✨','🌙','⭐','🔥','💜','💙','💚','❤️','🎭','🏰','⚔️','🗡️','🧙','🧝','🧛','🐺','🦊','🐉','🌹','🍁','🍂','🌸','🌺','🌻','🌷','💐','❄️','🌊','⛰️','🏔️','🌲','🌳','🏝️','🗺️','🎒','💎','🔮','🕯️','☕','🪐','🌌','🎆','💫','🌟'];
 
 function newFolder() {
   showModal({
     title: 'Новая папка',
     bodyHtml: `
-      <label>Эмодзи</label>
-      <div class="emoji-picker" id="emoji-picker"></div>
+      <label>Эмодзи (вставьте с клавиатуры, можно оставить пустым)</label>
+      <input type="text" id="modal-folder-emoji" placeholder="📁" maxlength="4" style="text-align:center; font-size:22px;">
       <label>Название</label>
       <input type="text" id="modal-folder-name" placeholder="Например, Серия с Виктором">
     `,
     okLabel: 'Создать',
     onOk: () => {
       const name = document.getElementById('modal-folder-name').value.trim();
-      const emoji = document.getElementById('emoji-picker').dataset.selected || '📁';
+      const emoji = document.getElementById('modal-folder-emoji').value.trim() || '📁';
       if (!name) { showToast('Введите название'); return false; }
       const folder = {
         id: uid(),
@@ -1201,19 +1205,6 @@ function newFolder() {
       return true;
     },
     onShown: () => {
-      const picker = document.getElementById('emoji-picker');
-      picker.dataset.selected = '📁';
-      FOLDER_EMOJIS.forEach((e, i) => {
-        const b = document.createElement('button');
-        b.className = 'emoji-opt' + (i === 0 ? ' selected' : '');
-        b.textContent = e;
-        b.onclick = () => {
-          picker.dataset.selected = e;
-          picker.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('selected'));
-          b.classList.add('selected');
-        };
-        picker.appendChild(b);
-      });
       document.getElementById('modal-folder-name').focus();
     }
   });
@@ -1225,15 +1216,15 @@ function editFolder(id) {
   showModal({
     title: 'Изменить папку',
     bodyHtml: `
-      <label>Эмодзи</label>
-      <div class="emoji-picker" id="emoji-picker"></div>
+      <label>Эмодзи (вставьте с клавиатуры, можно оставить пустым)</label>
+      <input type="text" id="modal-folder-emoji" value="${escapeHtml(folder.emoji || '')}" placeholder="📁" maxlength="4" style="text-align:center; font-size:22px;">
       <label>Название</label>
       <input type="text" id="modal-folder-name" value="${escapeHtml(folder.name)}">
     `,
     okLabel: 'Сохранить',
     onOk: () => {
       const name = document.getElementById('modal-folder-name').value.trim();
-      const emoji = document.getElementById('emoji-picker').dataset.selected || folder.emoji;
+      const emoji = document.getElementById('modal-folder-emoji').value.trim() || '📁';
       if (!name) { showToast('Введите название'); return false; }
       folder.name = name;
       folder.emoji = emoji;
@@ -1244,19 +1235,6 @@ function editFolder(id) {
       return true;
     },
     onShown: () => {
-      const picker = document.getElementById('emoji-picker');
-      picker.dataset.selected = folder.emoji || '📁';
-      FOLDER_EMOJIS.forEach(e => {
-        const b = document.createElement('button');
-        b.className = 'emoji-opt' + (e === folder.emoji ? ' selected' : '');
-        b.textContent = e;
-        b.onclick = () => {
-          picker.dataset.selected = e;
-          picker.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('selected'));
-          b.classList.add('selected');
-        };
-        picker.appendChild(b);
-      });
       document.getElementById('modal-folder-name').focus();
       document.getElementById('modal-folder-name').select();
     }
@@ -1329,7 +1307,18 @@ function openChat(id) {
   document.getElementById('chat-view').style.display = 'flex';
   renderChat();
   renderTree();
-  document.getElementById('detail-content').scrollTop = 0;
+  // Auto-scroll to bottom where we left off
+  scrollToBottom(false);
+}
+
+function scrollToBottom(smooth = true) {
+  const container = document.getElementById('detail-content');
+  requestAnimationFrame(() => {
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto'
+    });
+  });
 }
 
 function closeChat() {
@@ -1920,6 +1909,7 @@ document.getElementById('export-chat-btn').addEventListener('click', exportChatT
 document.getElementById('print-btn').addEventListener('click', printChat);
 document.getElementById('pin-btn').addEventListener('click', () => togglePin(state.activeChatId));
 document.getElementById('move-chat-btn').addEventListener('click', () => moveChat(state.activeChatId));
+document.getElementById('scroll-bottom-btn').addEventListener('click', () => scrollToBottom(true));
 document.getElementById('theme-toggle').addEventListener('click', () => {
   const cur = document.documentElement.dataset.theme;
   const next = cur === 'dark' ? 'light' : 'dark';
@@ -1936,13 +1926,14 @@ document.getElementById('help-fab').addEventListener('click', () => {
   showModal({
     title: 'Как пользоваться',
     bodyHtml: `
-      <p><strong>1. Папки</strong> — слева создайте папку (с эмодзи и названием) для серии ролевых.</p>
+      <p><strong>1. Папки</strong> — слева создайте папку (с эмодзи и названием) для серии ролевых. Эмодзи вставьте с клавиатуры телефона.</p>
       <p><strong>2. Чаты</strong> — раскройте папку, добавьте чат. Можно перемещать чат между папками кнопкой «Переместить».</p>
       <p><strong>3. Сообщения</strong> — добавляйте блоки «Ваше сообщение» или «Ответ ИИ». Нажав на бейдж «Вы/ИИ», можно сменить роль.</p>
       <p><strong>4. Текст</strong> — вставляйте прямо из Google AI. <strong>Жирный</strong> и <em>курсив</em> сохранятся.</p>
-      <p><strong>5. Картинки</strong> — вставьте через Ctrl+V прямо в поле сообщения, либо кнопкой «Добавить картинку».</p>
-      <p><strong>6. Шрифт</strong> — регулируйте размер кнопками A−/A/A+/A++ слева вверху.</p>
-      <p><strong>7. Бэкап</strong> — жмите ↧ вверху слева, чтобы скачать все данные. Делайте это регулярно!</p>
+      <p><strong>5. Картинки</strong> — вставьте через Ctrl+V (или долгим нажатием) в поле сообщения, либо кнопкой «Добавить картинку».</p>
+      <p><strong>6. Шрифт</strong> — регулируйте размер кнопками A−/A/A+/A++ вверху переписки. Работает и на телефоне!</p>
+      <p><strong>7. Прокрутка</strong> — при открытии чата автоматически листает вниз, где вы закончили. Кнопка ⤓ — быстро вниз.</p>
+      <p><strong>8. Бэкап</strong> — жмите ↧ вверху слева, чтобы скачать все данные. Делайте это регулярно!</p>
     `,
     okLabel: 'Понятно'
   });
