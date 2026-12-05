@@ -538,6 +538,151 @@ html, body {
 .message-content br { display: block; }
 .message-content img { max-width: 100%; height: auto; border-radius: 8px; margin: 8px 0; display: block; }
 
+/* Marker highlight inside message text */
+.message-content mark {
+  background-color: #fff3a0;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* Emotion badge in the corner of a message */
+.msg-mark {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.msg-mark:hover { transform: scale(1.12); border-color: var(--accent); }
+.msg-mark.has-note { background: var(--accent-soft); border-color: var(--accent); }
+.msg-mark::after {
+  content: '';
+  position: absolute;
+  top: 2px; right: 2px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+  display: none;
+}
+.msg-mark.has-note::after { display: block; }
+
+/* Note popover attached to a message */
+.msg-note {
+  position: absolute;
+  top: 26px;
+  right: 8px;
+  width: min(280px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  padding: 10px;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+.msg-note.show { display: flex; }
+.msg-note textarea {
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  line-height: 1.5;
+  background: var(--surface-2);
+  color: var(--text);
+  outline: none;
+}
+.msg-note textarea:focus { border-color: var(--accent); }
+.msg-note .note-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* Marker color picker & emotion picker in detail header */
+.mark-palette, .mark-emoji-palette {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mark-color {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s, border-color 0.12s;
+  flex-shrink: 0;
+}
+.mark-color:hover { transform: scale(1.15); }
+.mark-color.active { border-color: var(--text); transform: scale(1.15); }
+.mark-color.eraser {
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--text-muted);
+}
+
+.mark-popup, .emoji-popup {
+  position: absolute;
+  top: 100%;
+  margin-top: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 100;
+  display: none;
+  max-width: 280px;
+}
+.mark-popup.show, .emoji-popup.show { display: block; }
+.mark-popup .popup-label, .emoji-popup .popup-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.mark-popup { left: 0; }
+.emoji-popup { right: 0; }
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.emoji-opt {
+  width: 34px; height: 34px;
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.emoji-opt:hover { background: var(--surface); border-color: var(--border); }
+.emoji-opt.active { background: var(--accent-soft); border-color: var(--accent); }
+
 .message-images {
   display: flex;
   flex-wrap: wrap;
@@ -816,7 +961,10 @@ html, body {
 @media (max-width: 480px) {
   .detail-content { padding: 16px 12px 100px; }
   .sidebar-header { padding: 12px 10px 8px; }
-  .detail-header { padding: 8px 8px; gap: 6px; }
+  .detail-header { padding: 8px 8px; gap: 6px; flex-wrap: wrap; }
+  .detail-header .header-tools-row { width: 100%; justify-content: flex-start; order: 3; }
+  .detail-header .detail-toolbar { order: 2; }
+  .detail-title-wrap { flex: 1 1 60%; min-width: 0; }
   .detail-footer { padding: 8px 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .tree { padding: 4px 6px 20px; }
   .new-folder-btn, .new-chat-btn { margin: 6px 10px 8px; }
@@ -826,6 +974,8 @@ html, body {
   .message-tools { opacity: 1; }
   .font-btn { width: 30px; height: 30px; font-size: 12px; }
   .detail-title { font-size: 17px; }
+  .emoji-grid { grid-template-columns: repeat(6, 1fr); }
+  .msg-mark { width: 28px; height: 28px; font-size: 15px; }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -882,11 +1032,29 @@ html, body {
           <input type="text" class="detail-title" id="detail-title" placeholder="Без названия">
           <div class="detail-breadcrumb" id="detail-breadcrumb"></div>
         </div>
-        <div class="font-controls" style="padding:0 4px; border:0;">
-          <button class="font-btn" data-scale="0.85" title="Мелкий шрифт">A−</button>
-          <button class="font-btn active" data-scale="1" title="Обычный шрифт">A</button>
-          <button class="font-btn" data-scale="1.15" title="Крупный шрифт">A+</button>
-          <button class="font-btn" data-scale="1.35" title="Большой шрифт">A++</button>
+        <div class="header-tools-row" style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+          <div class="font-controls" style="padding:0; border:0;">
+            <button class="font-btn" data-scale="0.85" title="Мелкий шрифт">A−</button>
+            <button class="font-btn active" data-scale="1" title="Обычный шрифт">A</button>
+            <button class="font-btn" data-scale="1.15" title="Крупный шрифт">A+</button>
+            <button class="font-btn" data-scale="1.35" title="Большой шрифт">A++</button>
+          </div>
+          <div class="mark-wrap" style="position:relative;">
+            <button class="icon-btn" id="marker-btn" title="Выделить текст маркером">🖍️</button>
+            <div class="mark-popup" id="mark-popup">
+              <div class="popup-label">Цвет маркера</div>
+              <div class="mark-palette" id="mark-palette"></div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:8px; line-height:1.4;">Выделите текст в сообщении, затем нажмите цвет. Ластик — снять выделение.</div>
+            </div>
+          </div>
+          <div class="emoji-wrap" style="position:relative;">
+            <button class="icon-btn" id="badge-btn" title="Поставить значок-эмоцию">🏷️</button>
+            <div class="emoji-popup" id="emoji-popup">
+              <div class="popup-label">Значок на сообщение</div>
+              <div class="emoji-grid" id="emoji-grid"></div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:8px; line-height:1.4;">Выберите значок — он встанет в угол сообщения. Нажмите на значок — откроется заметка для мыслей.</div>
+            </div>
+          </div>
         </div>
         <div class="detail-toolbar">
           <button class="icon-btn" id="scroll-bottom-btn" title="Прокрутить вниз">⤓</button>
@@ -1026,18 +1194,37 @@ function sanitizeHtml(html) {
   const div = document.createElement('div');
   div.innerHTML = html;
   div.querySelectorAll('script, iframe, object, embed, link, meta, style, svg, math').forEach(el => el.remove());
-  const allowed = new Set(['P','BR','B','STRONG','I','EM','U','S','SPAN','DIV','IMG','H1','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','A','PRE','CODE','HR']);
+  const allowed = new Set(['P','BR','B','STRONG','I','EM','U','S','MARK','SPAN','DIV','IMG','H1','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','A','PRE','CODE','HR']);
+  // Allow background-color (marker) and font-style/font-weight inside spans; strip font-size/font-family/color so our scale/font applies
+  const allowStyle = (el) => {
+    const v = (el.getAttribute('style') || '').toLowerCase();
+    if (!v) return null;
+    if (v.includes('javascript:') || v.includes('expression(')) return null;
+    // Keep only background-color and text-decoration
+    const parts = el.getAttribute('style').split(';').map(p => p.trim()).filter(Boolean);
+    const kept = parts.filter(p => {
+      const k = p.split(':')[0].trim().toLowerCase();
+      return k === 'background-color' || k === 'text-decoration';
+    });
+    return kept.length ? kept.join('; ') : null;
+  };
   div.querySelectorAll('*').forEach(el => {
     if (!allowed.has(el.tagName)) {
       while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el);
       el.remove();
+      return;
     }
     [...el.attributes].forEach(attr => {
       if (attr.name.startsWith('on')) el.removeAttribute(attr.name);
       if (attr.name === 'class') el.removeAttribute(attr.name);
       if (attr.name === 'style') {
-        const v = attr.value.toLowerCase();
-        if (v.includes('javascript:') || v.includes('expression(')) el.removeAttribute('style');
+        if (el.tagName === 'MARK' || el.tagName === 'SPAN') {
+          const kept = allowStyle(el);
+          if (kept) el.setAttribute('style', kept);
+          else el.removeAttribute('style');
+        } else {
+          el.removeAttribute('style');
+        }
       }
       if (el.tagName === 'IMG' && attr.name === 'src') {
         const v = el.getAttribute('src');
@@ -1075,6 +1262,219 @@ function applyFontScale(scale) {
     b.classList.toggle('active', parseFloat(b.dataset.scale) === parseFloat(scale))
   );
 }
+
+/* ========== Marker highlight ========== */
+const MARK_COLORS = [
+  { name: 'жёлтый', value: '#fff3a0' },
+  { name: 'розовый', value: '#ffc6d9' },
+  { name: 'зелёный', value: '#c6f0c6' },
+  { name: 'голубой', value: '#c6e8f7' },
+  { name: 'фиолетовый', value: '#e0c6f0' },
+  { name: 'оранжевый', value: '#ffd6b0' }
+];
+const MARKER_STORAGE_KEY = 'rp-marker-color';
+function getMarkerColor() {
+  return localStorage.getItem(MARKER_STORAGE_KEY) || MARK_COLORS[0].value;
+}
+function setMarkerColor(v) {
+  localStorage.setItem(MARKER_STORAGE_KEY, v);
+}
+
+function buildMarkPalette() {
+  const palette = document.getElementById('mark-palette');
+  if (!palette) return;
+  palette.innerHTML = '';
+  const active = getMarkerColor();
+  MARK_COLORS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'mark-color' + (c.value === active ? ' active' : '');
+    b.style.background = c.value;
+    b.title = c.name;
+    b.dataset.color = c.value;
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      setMarkerColor(c.value);
+      applyMarkerToSelection(c.value);
+      palette.querySelectorAll('.mark-color').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    };
+    palette.appendChild(b);
+  });
+  // Eraser
+  const er = document.createElement('button');
+  er.className = 'mark-color eraser';
+  er.title = 'Снять выделение';
+  er.textContent = '✕';
+  er.onclick = (ev) => {
+    ev.stopPropagation();
+    setMarkerColor('transparent');
+    applyMarkerToSelection('transparent');
+    palette.querySelectorAll('.mark-color').forEach(x => x.classList.remove('active'));
+    er.classList.add('active');
+  };
+  palette.appendChild(er);
+}
+
+function applyMarkerToSelection(color) {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+    showToast('Сначала выделите текст в сообщении');
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  // Make sure selection is inside a .message-content
+  const container = range.commonAncestorContainer;
+  const contentEl = (container.nodeType === 3 ? container.parentElement : container).closest('.message-content');
+  if (!contentEl) {
+    showToast('Выделите текст внутри сообщения');
+    return;
+  }
+  const msgId = contentEl.dataset.msgId;
+
+  if (color === 'transparent') {
+    // Remove <mark> wrapping the selection
+    document.execCommand('removeFormat', false, null);
+  } else {
+    document.execCommand('hiliteColor', false, color);
+    // Fallback for browsers that don't support hiliteColor
+    setTimeout(() => {
+      // Normalize: wrap colored spans in <mark> if needed (defensive)
+    }, 0);
+  }
+  // Save sanitized HTML
+  const msg = db.data.messages.find(m => m.id === msgId);
+  if (msg) {
+    msg.html = sanitizeHtml(contentEl.innerHTML);
+    const chat = db.data.chats.find(c => c.id === state.activeChatId);
+    if (chat) chat.updatedAt = Date.now();
+    db.save();
+  }
+  sel.removeAllRanges();
+}
+
+/* ========== Emotion badges & notes ========== */
+const MARK_EMOJIS = [
+  { e: '❤️', label: 'романтика' },
+  { e: '💔', label: 'разрыв/горе' },
+  { e: '🔥', label: 'страсть/напряжение' },
+  { e: '😢', label: 'грусть' },
+  { e: '😡', label: 'гнев/конфликт' },
+  { e: '😱', label: 'страх/шок' },
+  { e: '😲', label: 'удивление' },
+  { e: '😏', label: 'ирония/намёк' },
+  { e: '🤔', label: 'загадка/сомнение' },
+  { e: '🥺', label: 'умиление' },
+  { e: '🤫', label: 'секрет/тайна' },
+  { e: '🗝️', label: 'раскрытие персонажа' },
+  { e: '🩸', label: 'травма/боль' },
+  { e: '🌙', label: 'сны/видения' },
+  { e: '⭐', label: 'важный момент' },
+  { e: '✨', label: 'магия/мистика' },
+  { e: '⚔️', label: 'битва/противостояние' },
+  { e: '💔➡️❤️', label: 'примирение' }
+];
+
+let pendingBadgeMsgId = null; // message id awaiting badge assignment
+
+function buildEmojiPalette() {
+  const grid = document.getElementById('emoji-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  MARK_EMOJIS.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'emoji-opt';
+    b.textContent = item.e;
+    b.title = item.label;
+    b.dataset.emoji = item.e;
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      assignBadge(item.e);
+    };
+    grid.appendChild(b);
+  });
+}
+
+function assignBadge(emoji) {
+  hideEmojiPopup();
+  if (!pendingBadgeMsgId) {
+    // If no message was targeted, assign to the last message of the chat
+    const msgs = chatMessages(state.activeChatId);
+    if (msgs.length === 0) { showToast('Сначала добавьте сообщение'); return; }
+    pendingBadgeMsgId = msgs[msgs.length - 1].id;
+  }
+  const msg = db.data.messages.find(m => m.id === pendingBadgeMsgId);
+  if (!msg) return;
+  msg.mark = emoji;
+  // Keep existing note
+  const chat = db.data.chats.find(c => c.id === state.activeChatId);
+  if (chat) chat.updatedAt = Date.now();
+  db.save();
+  pendingBadgeMsgId = null;
+  renderMessages();
+  renderTree();
+  showToast('Значок поставлен. Нажмите на него, чтобы добавить заметку');
+}
+
+function toggleBadgeNote(msgId) {
+  const noteEl = document.querySelector(`.msg-note[data-note="${msgId}"]`);
+  if (!noteEl) return;
+  const isOpen = noteEl.classList.contains('show');
+  if (isOpen) {
+    saveBadgeNote(msgId);
+    noteEl.classList.remove('show');
+  } else {
+    // close any other open notes
+    document.querySelectorAll('.msg-note.show').forEach(n => {
+      saveBadgeNote(n.dataset.note);
+      n.classList.remove('show');
+    });
+    noteEl.classList.add('show');
+    setTimeout(() => {
+      const ta = noteEl.querySelector('textarea');
+      if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    }, 50);
+  }
+}
+
+function saveBadgeNote(msgId) {
+  const noteEl = document.querySelector(`.msg-note[data-note="${msgId}"]`);
+  if (!noteEl) return;
+  const ta = noteEl.querySelector('textarea');
+  const val = ta ? ta.value.trim() : '';
+  const msg = db.data.messages.find(m => m.id === msgId);
+  if (!msg) return;
+  msg.note = val;
+  const chat = db.data.chats.find(c => c.id === state.activeChatId);
+  if (chat) chat.updatedAt = Date.now();
+  db.save();
+  // Update has-note indicator without full re-render (preserves open state)
+  const markEl = document.querySelector(`.msg-mark[data-mark="${msgId}"]`);
+  if (markEl) markEl.classList.toggle('has-note', !!val);
+  renderTree();
+}
+
+function removeBadge(msgId) {
+  const msg = db.data.messages.find(m => m.id === msgId);
+  if (!msg) return;
+  msg.mark = null;
+  msg.note = '';
+  db.save();
+  renderMessages();
+  renderTree();
+  showToast('Значок снят');
+}
+
+function showEmojiPopup(forMsgId) {
+  pendingBadgeMsgId = forMsgId;
+  const pop = document.getElementById('emoji-popup');
+  pop.classList.add('show');
+}
+function hideEmojiPopup() {
+  document.getElementById('emoji-popup').classList.remove('show');
+  pendingBadgeMsgId = null;
+}
+function showMarkPopup() { document.getElementById('mark-popup').classList.add('show'); }
+function hideMarkPopup() { document.getElementById('mark-popup').classList.remove('show'); }
 
 /* ========== Sidebar tree ========== */
 function renderTree() {
@@ -1442,10 +1842,20 @@ function renderMessages() {
       </div>
     `).join('');
 
+    const markHtml = m.mark
+      ? `<div class="msg-mark ${m.note ? 'has-note' : ''}" data-mark="${m.id}" title="Заметка: нажмите, чтобы открыть">${escapeHtml(m.mark)}</div>`
+      : '';
+    const noteHtml = m.mark
+      ? `<div class="msg-note" data-note="${m.id}"><textarea placeholder="Ваши мысли и эмоции об этом сообщении…">${escapeHtml(m.note || '')}</textarea><div class="note-hint">Нажмите вне поля или на значок — заметка сохранится</div></div>`
+      : '';
+
     div.innerHTML = `
+      ${markHtml}
+      ${noteHtml}
       <div class="message-head">
         <span class="role-badge" data-toggle-role="${m.id}" title="Нажмите, чтобы сменить роль">${roleLabel}</span>
         <div class="message-tools">
+          <button class="msg-btn" data-action="badge" data-id="${m.id}" title="Поставить значок-эмоцию">🏷️</button>
           <button class="msg-btn" data-action="up" data-id="${m.id}" title="Выше">↑</button>
           <button class="msg-btn" data-action="down" data-id="${m.id}" title="Ниже">↓</button>
           <button class="msg-btn" data-action="dup" data-id="${m.id}" title="Дублировать">⧉</button>
@@ -1497,6 +1907,17 @@ function renderMessages() {
           }
         }
       }
+      // After paste, scrub any inline font-size/color/font-family that the browser may have kept
+      setTimeout(() => {
+        el.querySelectorAll('[style]').forEach(node => {
+          const kept = (node.getAttribute('style') || '').split(';').map(p => p.trim()).filter(p => {
+            const k = p.split(':')[0].trim().toLowerCase();
+            return k === 'background-color' || k === 'text-decoration';
+          });
+          if (kept.length) node.setAttribute('style', kept.join('; '));
+          else node.removeAttribute('style');
+        });
+      }, 0);
     });
   });
 }
@@ -1511,6 +1932,8 @@ function addMessage(role) {
     role,
     html: '',
     images: [],
+    mark: null,    // emotion emoji (e.g. '❤️') — shown in corner
+    note: '',      // free text note attached to the message
     order: msgs.length,
     createdAt: Date.now()
   };
@@ -1745,6 +2168,11 @@ function exportChatTxt() {
   msgs.forEach(m => {
     const label = m.role === 'user' ? 'ВЫ:' : 'ИИ:';
     text += `${label}\n\n${getTextPreview(m.html, 1000000)}\n\n`;
+    if (m.mark) {
+      text += `[Значок: ${m.mark}]\n`;
+      if (m.note) text += `[Заметка: ${m.note}]\n`;
+      text += '\n';
+    }
     if (m.images && m.images.length) {
       text += `[${m.images.length} картинок]\n\n`;
     }
@@ -1773,21 +2201,26 @@ function printChat() {
       body { font-family: Georgia, serif; max-width: 760px; margin: 30px auto; padding: 20px; line-height: 1.7; }
       h1 { font-size: 22px; margin-bottom: 6px; }
       .meta { color: #888; font-size: 12px; margin-bottom: 30px; font-family: sans-serif; }
-      .msg { margin-bottom: 22px; padding: 14px 16px; border-left: 3px solid; border-radius: 6px; page-break-inside: avoid; }
+      .msg { margin-bottom: 22px; padding: 14px 16px; border-left: 3px solid; border-radius: 6px; page-break-inside: avoid; position: relative; }
       .user { border-color: #b8754e; background: #faf2e8; }
       .ai { border-color: #5a7a96; background: #eef3f7; }
       .role { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; font-family: sans-serif; }
       .user .role { color: #b8754e; } .ai .role { color: #5a7a96; }
       img { max-width: 100%; height: auto; border-radius: 6px; margin: 8px 0; }
       b, strong { font-weight: 700; } i, em { font-style: italic; }
+      mark { background-color: #fff3a0; border-radius: 2px; padding: 0 2px; }
+      .pmark { position: absolute; top: -10px; right: 8px; font-size: 18px; }
+      .pnote { margin-top: 8px; padding: 8px 10px; background: #f5efe5; border-left: 3px solid #b8754e; font-family: sans-serif; font-size: 12px; color: #5a4a3a; border-radius: 4px; }
     </style></head><body>
     <h1>${escapeHtml(chat.title || 'Без названия')}</h1>
     <div class="meta">Создан: ${fmtFullDate(chat.createdAt)} · Изменён: ${fmtFullDate(chat.updatedAt)}</div>
     ${msgs.map(m => `
       <div class="msg ${m.role}">
+        ${m.mark ? `<div class="pmark">${m.mark}</div>` : ''}
         <div class="role">${m.role === 'user' ? 'Вы' : 'ИИ'}</div>
         <div>${m.html || ''}</div>
         ${(m.images || []).map(img => `<img src="${img}">`).join('')}
+        ${m.note ? `<div class="pnote"><strong>Заметка:</strong> ${escapeHtml(m.note)}</div>` : ''}
       </div>
     `).join('')}
     <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
@@ -1874,10 +2307,42 @@ document.getElementById('messages').addEventListener('click', e => {
   const downBtn = e.target.closest('[data-action="down"]');
   const dupBtn = e.target.closest('[data-action="dup"]');
   const delBtn = e.target.closest('[data-action="del"]');
+  const badgeBtn = e.target.closest('[data-action="badge"]');
   const addImgBtn = e.target.closest('.message-add-image');
   const imgDel = e.target.closest('.img-del');
+  const markBadge = e.target.closest('.msg-mark');
+  const noteArea = e.target.closest('.msg-note');
+
+  // If a note is open and user clicked outside it (and not on the mark), save & close
+  const openNotes = document.querySelectorAll('.msg-note.show');
+  if (openNotes.length && !noteArea && !markBadge) {
+    openNotes.forEach(n => {
+      saveBadgeNote(n.dataset.note);
+      n.classList.remove('show');
+    });
+    // Don't return — let the click also do its other job (e.g. focus message content)
+  }
+
+  if (markBadge) {
+    const id = markBadge.dataset.mark;
+    const msg = db.data.messages.find(m => m.id === id);
+    // Long-press / right-click handling: a simple second button to remove is overkill;
+    // We use Shift+click to remove the badge
+    if (e.shiftKey) { removeBadge(id); return; }
+    toggleBadgeNote(id);
+    return;
+  }
+  if (noteArea) { return; } // clicks inside textarea do nothing special
 
   if (roleBadge) { toggleMessageRole(roleBadge.dataset.toggleRole); return; }
+  if (badgeBtn) {
+    e.stopPropagation();
+    hideMarkPopup();
+    buildEmojiPalette();
+    pendingBadgeMsgId = badgeBtn.dataset.id;
+    document.getElementById('emoji-popup').classList.add('show');
+    return;
+  }
   if (upBtn) { moveMessage(upBtn.dataset.id, 'up'); return; }
   if (downBtn) { moveMessage(downBtn.dataset.id, 'down'); return; }
   if (dupBtn) { duplicateMessage(dupBtn.dataset.id); return; }
@@ -1888,6 +2353,26 @@ document.getElementById('messages').addEventListener('click', e => {
     const input = document.querySelector(`[data-img-input="${id}"]`);
     if (input) input.click();
     return;
+  }
+});
+
+// Save note on blur
+document.getElementById('messages').addEventListener('blur', e => {
+  const ta = e.target;
+  if (ta && ta.tagName === 'TEXTAREA' && ta.closest('.msg-note')) {
+    const noteEl = ta.closest('.msg-note');
+    saveBadgeNote(noteEl.dataset.note);
+    noteEl.classList.remove('show');
+  }
+}, true);
+
+document.getElementById('messages').addEventListener('input', e => {
+  const ta = e.target;
+  if (ta && ta.tagName === 'TEXTAREA' && ta.closest('.msg-note')) {
+    // Live-update has-note indicator
+    const noteEl = ta.closest('.msg-note');
+    const markEl = document.querySelector(`.msg-mark[data-mark="${noteEl.dataset.note}"]`);
+    if (markEl) markEl.classList.toggle('has-note', !!ta.value.trim());
   }
 });
 
@@ -1910,6 +2395,43 @@ document.getElementById('print-btn').addEventListener('click', printChat);
 document.getElementById('pin-btn').addEventListener('click', () => togglePin(state.activeChatId));
 document.getElementById('move-chat-btn').addEventListener('click', () => moveChat(state.activeChatId));
 document.getElementById('scroll-bottom-btn').addEventListener('click', () => scrollToBottom(true));
+document.getElementById('marker-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const pop = document.getElementById('mark-popup');
+  const isOpen = pop.classList.contains('show');
+  hideEmojiPopup();
+  if (isOpen) hideMarkPopup(); else { buildMarkPalette(); showMarkPopup(); }
+});
+document.getElementById('badge-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const pop = document.getElementById('emoji-popup');
+  const isOpen = pop.classList.contains('show');
+  hideMarkPopup();
+  if (isOpen) hideEmojiPopup(); else { buildEmojiPalette(); showEmojiPopup(null); }
+});
+// Click outside popups closes them — but not when clicking inside the popup itself
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.mark-popup') || e.target.closest('.emoji-popup')) return;
+  if (!e.target.closest('.mark-wrap')) hideMarkPopup();
+  if (!e.target.closest('.emoji-wrap')) hideEmojiPopup();
+});
+// Long-press on badge removes it (mobile-friendly)
+let badgePressTimer = null;
+document.getElementById('messages').addEventListener('touchstart', e => {
+  const markBadge = e.target.closest('.msg-mark');
+  if (markBadge) {
+    badgePressTimer = setTimeout(() => {
+      removeBadge(markBadge.dataset.mark);
+      badgePressTimer = null;
+    }, 600);
+  }
+}, { passive: true });
+document.getElementById('messages').addEventListener('touchend', e => {
+  if (badgePressTimer) { clearTimeout(badgePressTimer); badgePressTimer = null; }
+}, { passive: true });
+document.getElementById('messages').addEventListener('touchmove', e => {
+  if (badgePressTimer) { clearTimeout(badgePressTimer); badgePressTimer = null; }
+}, { passive: true });
 document.getElementById('theme-toggle').addEventListener('click', () => {
   const cur = document.documentElement.dataset.theme;
   const next = cur === 'dark' ? 'light' : 'dark';
@@ -1929,11 +2451,14 @@ document.getElementById('help-fab').addEventListener('click', () => {
       <p><strong>1. Папки</strong> — слева создайте папку (с эмодзи и названием) для серии ролевых. Эмодзи вставьте с клавиатуры телефона.</p>
       <p><strong>2. Чаты</strong> — раскройте папку, добавьте чат. Можно перемещать чат между папками кнопкой «Переместить».</p>
       <p><strong>3. Сообщения</strong> — добавляйте блоки «Ваше сообщение» или «Ответ ИИ». Нажав на бейдж «Вы/ИИ», можно сменить роль.</p>
-      <p><strong>4. Текст</strong> — вставляйте прямо из Google AI. <strong>Жирный</strong> и <em>курсив</em> сохранятся.</p>
+      <p><strong>4. Текст</strong> — вставляйте прямо из Google AI. <strong>Жирный</strong> и <em>курсив</em> сохранятся. Свои шрифты из Google AI снимаются — текст подчиняется нашим кнопкам размера.</p>
       <p><strong>5. Картинки</strong> — вставьте через Ctrl+V (или долгим нажатием) в поле сообщения, либо кнопкой «Добавить картинку».</p>
-      <p><strong>6. Шрифт</strong> — регулируйте размер кнопками A−/A/A+/A++ вверху переписки. Работает и на телефоне!</p>
-      <p><strong>7. Прокрутка</strong> — при открытии чата автоматически листает вниз, где вы закончили. Кнопка ⤓ — быстро вниз.</p>
-      <p><strong>8. Бэкап</strong> — жмите ↧ вверху слева, чтобы скачать все данные. Делайте это регулярно!</p>
+      <p><strong>6. Шрифт</strong> — кнопки A−/A/A+/A++ вверху переписки. Работает и на телефоне.</p>
+      <p><strong>7. Маркер 🖍️</strong> — выделите текст в сообщении, откройте 🖍️ вверху, выберите цвет. Ластик ✕ — снять выделение.</p>
+      <p><strong>8. Значок-эмоция 🏷️</strong> — откройте 🏷️ вверху (или 🏷️ на самом сообщении) и выберите значок. Он встанет в угол сообщения. Значки: ❤️ романтика, 🗝️ раскрытие персонажа, 🔥 страсть, 🩸 травма, 🌙 сны, ⭐ важный момент и др.</p>
+      <p><strong>9. Заметка</strong> — нажмите на значок в углу сообщения — выедет поле для мыслей и эмоций. Нажмите вне поля или на значок — заметка сохранится. Красная точка на значке = есть заметка. Долгое нажатие на значок (или Shift+клик) — снять значок.</p>
+      <p><strong>10. Прокрутка</strong> — при открытии чата автоматически листает вниз, где вы закончили. Кнопка ⤓ — быстро вниз.</p>
+      <p><strong>11. Бэкап</strong> — жмите ↧ вверху слева, чтобы скачать все данные (с заметками и значками). Делайте это регулярно!</p>
     `,
     okLabel: 'Понятно'
   });
